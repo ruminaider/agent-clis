@@ -124,6 +124,7 @@ Messages:
   ${CLI_NAME} message update <channel> <ts> <text>
   ${CLI_NAME} message delete <channel> <ts>
   ${CLI_NAME} thread read <channel> <thread-ts>
+  ${CLI_NAME} thread following|follow|unfollow <channel> <thread-ts>
 
 Search:
   ${CLI_NAME} search messages <query> [--limit N] [--sort score|timestamp]
@@ -265,9 +266,13 @@ async function runMessage(sub, p, values) {
 async function runThread(sub, p, values) {
   const link = api.parseSlackLink(p[0]);
   const c = await creds(values, link);
-  if (sub !== "read") throw new Error(`Unknown thread subcommand: ${sub}`);
   // A message link already carries the thread, so the timestamp is optional.
   const threadTs = link?.threadTs || link?.ts;
+  const follow = { following: api.threadFollowing, follow: api.threadFollow, unfollow: api.threadUnfollow }[sub];
+  if (follow) {
+    return out(await follow(c, channelOf(need(p[0] || values.get("--channel"), "channel")), threadTs || need(p[1] || values.get("--thread-ts"), "thread-ts")));
+  }
+  if (sub !== "read") throw new Error(`Unknown thread subcommand: ${sub}`);
   return out(await api.threadRead(c, channelOf(need(p[0] || values.get("--channel"), "channel")), threadTs || need(p[1] || values.get("--thread-ts"), "thread-ts"), {
     limit: values.get("--limit"),
     cursor: values.get("--cursor"),

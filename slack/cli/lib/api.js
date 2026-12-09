@@ -314,6 +314,21 @@ export function threadRead(creds, channel, ts, options = {}) {
   }, creds);
 }
 
+// Following a thread decides whether its replies notify you. Slack has no
+// published method for it; these are the calls its own client makes.
+export async function threadFollowing(creds, channel, ts) {
+  const r = await webApiCall("subscriptions.thread.get", { channel, thread_ts: ts }, creds);
+  return { ok: true, following: (r.subscriptions || []).includes(ts) };
+}
+
+export function threadFollow(creds, channel, ts) {
+  return webApiCall("subscriptions.thread.add", { channel, thread_ts: ts }, creds);
+}
+
+export function threadUnfollow(creds, channel, ts) {
+  return webApiCall("subscriptions.thread.remove", { channel, thread_ts: ts }, creds);
+}
+
 // ─── messages ────────────────────────────────────────────────
 
 // `message send` accepts a user id as shorthand for "DM this person". Slack's
