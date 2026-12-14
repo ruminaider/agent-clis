@@ -87,6 +87,8 @@ slack-cli message update C0123ABCD 1782854999.000100 "Edited"
 slack-cli message delete C0123ABCD 1782854999.000100
 slack-cli thread read C0123ABCD 1782854820.669419
 slack-cli thread unfollow C0123ABCD 1782854820.669419   # also: follow, following
+slack-cli thread unread                                   # followed threads with unread replies
+slack-cli thread mark-read C0123ABCD 1782854820.669419 1782855000.000100
 
 # Search, people, reactions
 slack-cli search messages "from:@alice in:#ops" --sort timestamp

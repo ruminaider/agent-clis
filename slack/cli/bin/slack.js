@@ -125,6 +125,8 @@ Messages:
   ${CLI_NAME} message delete <channel> <ts>
   ${CLI_NAME} thread read <channel> <thread-ts>
   ${CLI_NAME} thread following|follow|unfollow <channel> <thread-ts>
+  ${CLI_NAME} thread unread
+  ${CLI_NAME} thread mark-read <channel> <thread-ts> <ts>
 
 Search:
   ${CLI_NAME} search messages <query> [--limit N] [--sort score|timestamp]
@@ -268,6 +270,10 @@ async function runThread(sub, p, values) {
   const c = await creds(values, link);
   // A message link already carries the thread, so the timestamp is optional.
   const threadTs = link?.threadTs || link?.ts;
+  if (sub === "unread") return out(await api.threadsUnread(c));
+  if (sub === "mark-read") {
+    return out(await api.threadMarkRead(c, channelOf(need(p[0] || values.get("--channel"), "channel")), threadTs || need(p[1] || values.get("--thread-ts"), "thread-ts"), need(p[2] || values.get("--ts"), "ts")));
+  }
   const follow = { following: api.threadFollowing, follow: api.threadFollow, unfollow: api.threadUnfollow }[sub];
   if (follow) {
     return out(await follow(c, channelOf(need(p[0] || values.get("--channel"), "channel")), threadTs || need(p[1] || values.get("--thread-ts"), "thread-ts")));

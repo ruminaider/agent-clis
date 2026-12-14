@@ -329,6 +329,23 @@ export function threadUnfollow(creds, channel, ts) {
   return webApiCall("subscriptions.thread.remove", { channel, thread_ts: ts }, creds);
 }
 
+// The followed threads with unread replies, newest activity first, in every
+// channel. Slack returns about ten at a time and has no paging; a thread
+// leaves the list once it is read or unfollowed.
+export async function threadsUnread(creds) {
+  const r = await webApiCall("subscriptions.thread.getView", {}, creds);
+  const threads = (r.threads || []).map((t) => {
+    const { blocks, user_profile, files, attachments, ...root } = t.root_msg || {};
+    return { ...root, unread_count: (t.unread_replies || []).length };
+  });
+  return { ok: true, has_more: !!r.has_more, total_unread_replies: r.total_unread_replies, threads };
+}
+
+// Marks a followed thread read through ts, usually its latest reply.
+export function threadMarkRead(creds, channel, threadTs, ts) {
+  return webApiCall("subscriptions.thread.mark", { channel, thread_ts: threadTs, ts, read: 1 }, creds);
+}
+
 // ─── messages ────────────────────────────────────────────────
 
 // `message send` accepts a user id as shorthand for "DM this person". Slack's
